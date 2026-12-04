@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Task 3 - Alaa</title><link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"><style>body{background:#fff5f8}.navbar{background:#d63384}.btn-pink{background:#d63384;color:#fff}</style></head><body>
+<nav class="navbar navbar-dark"><div class="container"><span class="navbar-brand">🎓 نظام إدارة النتائج - Alaa</span></div></nav>
+<div class="container my-4"><h3 class="text-center">Task 3 - إدارة النتائج</h3><div id="errorBox"></div><div class="row g-3"><div class="col-md-5"><div class="card p-3">
+<input id="studentName" class="form-control mb-2" placeholder="اسم الطالب">
+<input id="grade1" type="number" class="form-control mb-2" placeholder="درجة 1">
+<input id="grade2" type="number" class="form-control mb-2" placeholder="درجة 2">
+<input id="grade3" type="number" class="form-control mb-2" placeholder="درجة 3">
+<input id="attendance" type="number" class="form-control mb-2" placeholder="نسبة الحضور">
+<button class="btn btn-pink w-100 mb-2" onclick="addStudent()">إضافة طالب</button>
+<button class="btn btn-warning w-100" onclick="activateCommittee()">تفعيل لجنة الرأفة</button>
+</div></div><div class="col-md-7"><div class="card p-3 mb-3"><h5>قائمة الطلاب</h5><div id="studentsListDiv"><p class="text-muted">لسه مفيش طلاب...</p></div></div><div class="card p-3"><h5>التقرير النهائي</h5><div id="reportDiv"><p class="text-muted">اضغط لجنة الرأفة...</p></div></div></div></div></div>
+<script>
+class Student{#grades;#attendance;constructor(n,g1,g2,g3,a){this.name=n;this.grades=[g1,g2,g3];this.attendance=a;}
+set grades(v){for(let g of v){if(g===""||isNaN(g))throw new Error("املأ كل الدرجات!");if(g<0||g>100)throw new Error("الدرجة لازم بين 0 و 100!");}this.#grades=v.map(Number);}
+get grades(){return this.#grades;}
+set attendance(v){if(v===""||isNaN(v))throw new Error("ادخل نسبة الحضور!");if(v<0||v>100)throw new Error("الحضور لازم بين 0 و 100!");this.#attendance=Number(v);}
+get attendance(){return this.#attendance;}
+getAverage(){return (this.#grades[0]+this.#grades[1]+this.#grades[2])/3;}}
+let studentsList=[];
+function addStudent(){let e=document.getElementById("errorBox");e.innerHTML="";try{let n=document.getElementById("studentName").value.trim();if(n==="")throw new Error("اكتب اسم الطالب!");let s=new Student(n,document.getElementById("grade1").value,document.getElementById("grade2").value,document.getElementById("grade3").value,document.getElementById("attendance").value);studentsList.push(s);let d=document.getElementById("studentsListDiv");if(studentsList.length===1)d.innerHTML="";d.innerHTML+=`<div class="alert alert-success">✅ ${s.name} - المتوسط: ${s.getAverage().toFixed(2)}</div>`;["studentName","grade1","grade2","grade3","attendance"].forEach(id=>document.getElementById(id).value="");}catch(err){e.innerHTML=`<div class="alert alert-danger">❌ ${err.message}</div>`;}}
+function activateCommittee(){let r=document.getElementById("reportDiv");let st=studentsList.filter(s=>s.getAverage()>=40&&s.getAverage()<50);if(st.length===0){r.innerHTML=`<div class="alert alert-info">مفيش طلاب متعثرين 🎉</div>`;return;}let na=st.map(s=>s.getAverage()+5);let total=na.reduce((a,b)=>a+b,0);let avg=total/na.length;let names=st.map(s=>s.name).join(" ، ");r.innerHTML=`<div class="alert alert-warning"><b>عدد المتعثرين:</b> ${st.length}<br><b>أسمائهم:</b> ${names}<br><b>المتوسط بعد الرأفة:</b> ${avg.toFixed(2)}<br>تم إضافة 5 درجات ❤️</div>`;}
+</script></body></html>
